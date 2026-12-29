@@ -49,6 +49,13 @@ t('access is enforced by the server', () => {
   fails({action: 'adminSetApps', token: l}, /Admins only/);
   fails({action: 'pron.getWords', token: 'nope'}, /expired/);
 });
+t('a session stopped early is saved as Incomplete', () => {
+  const l = login('maria', '11111').token, get = () => M.ok({action: 'getData', token: l, localDate: '2026-12-29'});
+  const deckId = get().decks.find(d => d.Name === 'Income').DeckID;
+  const s = M.ok({action: 'startSession', deckId, localDate: '2026-12-29', token: l});
+  M.ok({action: 'finishSession', sessionId: s.sessionId, partial: true, token: l});
+  assert.equal(get().sessions.find(x => x.SessionID === s.sessionId).Status, 'Incomplete');
+});
 const coach = M.ok({action: 'login', role: 'admin', username: 'coach', password: 'pw'}).token;
 const uidOf = name => M.ctx.rows('Users').find(u => u.Username === name).UserID;
 t('admin gives and removes access', () => {

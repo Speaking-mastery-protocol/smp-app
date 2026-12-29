@@ -533,11 +533,12 @@ function saveAttempt(u, b) {
 function finishSession(u, b) {
   const s = rows('Sessions').find(x => x.SessionID === b.sessionId && x.UserID === u.UserID);
   if (!s) throw new Error('Session not found.');
+  const stopped = b.partial === true || b.Incomplete === true;
   if (s.Status === 'Active') {
-    s.Status = b.Incomplete ? 'Incomplete' : 'Completed';
+    s.Status = stopped ? 'Incomplete' : 'Completed';
     s.EndedAt = now();
     updateRow('Sessions', s);
-    logAct(u.UserID, 'session ' + (b.Incomplete ? 'stopped' : 'completed'), s.SessionID);
+    logAct(u.UserID, 'session ' + (stopped ? 'stopped' : 'completed'), s.SessionID);
   }
   return {};
 }
