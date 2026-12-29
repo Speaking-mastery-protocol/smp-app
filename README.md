@@ -25,7 +25,7 @@ The two original apps, their Google Sheets and their Apps Script projects are se
 | Property | Value |
 |---|---|
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | The admin sign-in for this app |
-| `VOCAB_SHEET_ID` | From the address of the live Vocab Sheet: the part between `/d/` and `/edit` |
+| `VOCAB_SHEET_ID` | The web address of the live Vocab Sheet, or only the ID in it |
 | `PRON_SHEET_ID` | The same, from the live Pronunciation Sheet |
 | `PRON_PEPPER` | Copy the value of `PEPPER` from the Script Properties of the live Pronunciation script. It lets learners keep their 5-digit code |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional, only for deck suggestions |

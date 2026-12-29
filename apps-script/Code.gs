@@ -1243,10 +1243,27 @@ function readLive(bookId, name) {
 }
 const liveMs = v => (v === '' || v == null) ? '' : typeof v === 'number' ? v : (msOf(v) || '');
 
+/* Accepts the ID or the Sheet's whole web address */
+function sheetIdOf(name) {
+  const v = prop(name).trim(), m = v.match(/\/d\/([^/]+)/);
+  return m ? m[1] : v;
+}
+/* Stops if the Sheet is not the one its property should name, and says which Sheet was read */
+function checkBook(id, name, column, app) {
+  const book = SpreadsheetApp.openById(id), sh = book.getSheetByName('Users');
+  const v = sh ? sh.getDataRange().getValues() : [[]];
+  if (!v[0].map(String).includes(column)) {
+    throw new Error(name + ' points to "' + book.getName() + '", which is not the ' + app + ' Sheet (tabs: '
+      + book.getSheets().map(x => x.getName()).join(', ') + ').');
+  }
+  return app + ' Sheet read: "' + book.getName() + '", ' + v.slice(1).filter(x => x[0] !== '').length + ' account(s) including any teacher';
+}
+
 function buildImport() {
-  const vocabId = prop('VOCAB_SHEET_ID'), pronId = prop('PRON_SHEET_ID');
+  const vocabId = sheetIdOf('VOCAB_SHEET_ID'), pronId = sheetIdOf('PRON_SHEET_ID');
   if (!vocabId || !pronId) throw new Error('Set VOCAB_SHEET_ID and PRON_SHEET_ID in Script Properties first.');
   if ([vocabId, pronId].includes(ss().getId())) throw new Error('This script must be attached to a new Sheet, not to one of the live ones.');
+  const books = [checkBook(vocabId, 'VOCAB_SHEET_ID', 'UserID', 'Vocab'), checkBook(pronId, 'PRON_SHEET_ID', 'user_id', 'Pronunciation')];
   const key = v => String(v).trim().toLowerCase();
   const links = {};
   Object.entries(JSON.parse(prop('IMPORT_LINKS') || '{}')).forEach(([p, v]) => { links[key(p)] = key(v); });
@@ -1288,12 +1305,14 @@ function buildImport() {
     UserID: idMap[s.user_id], PronWordID: s.word_id, WordText: s.word_text, StartedAt: liveMs(s.started_at),
     DurationSeconds: s.duration_seconds, Repetitions: s.repetitions, ExtraMinutes: s.extra_minutes, ExtraReps: s.extra_reps,
     Status: s.status, CreatedAt: liveMs(s.created_at)}));
+  report.books = books;
   return {data, report};
 }
 
 function importReport(r) {
   const list = a => a.length + (a.length ? ': ' + a.join(', ') : '');
-  return ['In both apps, joined into one account (they sign in with their Vocab password): ' + list(r.both.sort()),
+  return [...r.books,
+    'In both apps, joined into one account (they sign in with their Vocab password): ' + list(r.both.sort()),
     'Vocab only: ' + list(r.vocabOnly.sort()),
     'Pronunciation only (they keep their code): ' + list(r.pronOnly.sort()),
     'CHECK, same display name but different usernames, will stay separate: ' + list(r.sameDisplayName),

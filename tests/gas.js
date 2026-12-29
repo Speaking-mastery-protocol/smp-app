@@ -3,6 +3,7 @@ const vm = require('vm'), fs = require('fs'), crypto = require('crypto');
 const books = {};
 class Sheet {
   constructor(name) { this.name = name; this.d = []; this.max = 1000; }
+  getName() { return this.name; }
   getLastRow() { let n = this.d.length; while (n && !(this.d[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }
   getLastColumn() { return Math.max(0, ...this.d.map(r => r.length)); }
   getMaxRows() { return this.max; }
@@ -29,6 +30,8 @@ class Sheet {
 class Book {
   constructor(id) { this.id = id; this.s = {}; books[id] = this; }
   getId() { return this.id; }
+  getName() { return this.id; }
+  getSheets() { return Object.values(this.s); }
   getSheetByName(n) { return this.s[n] || null; }
   insertSheet(n) { return this.s[n] = new Sheet(n); }
 }

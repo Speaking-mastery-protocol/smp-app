@@ -20,6 +20,11 @@ t('import refuses a live sheet', () => {
   const X = load(path.join(__dirname, '../apps-script/Code.gs'), 'tmp', {...M.props, SHEET_ID: 'vocab'});
   assert.throws(() => X.run('previewImport'), /new Sheet/);
 });
+t('import refuses the wrong Sheet and accepts a full address', () => {
+  const X = load(path.join(__dirname, '../apps-script/Code.gs'), 'tmp2', {...M.props, PRON_SHEET_ID: 'vocab'});
+  assert.throws(() => X.run('previewImport'), /PRON_SHEET_ID points to "vocab", which is not the Pronunciation Sheet/);
+  X.props.PRON_SHEET_ID = 'https://docs.google.com/spreadsheets/d/pron/edit?gid=0'; X.run('previewImport');
+});
 t('import runs once only', () => { M.run('importLiveData'); assert.throws(() => M.run('importLiveData'), /already has learners/); });
 t('the live sheets are unchanged', () => assert.equal(dump(V.book) + dump(P.book), before));
 
